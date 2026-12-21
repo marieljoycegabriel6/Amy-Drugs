@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Doctor's Check · 澄清毒品迷思 · Health 5</title>
+<style>
+:root{--ink:#17323a;--teal:#0f8f86;--coral:#ff6b5b;--sun:#ffc23d;--green:#2fb36d;--plum:#7c5cd6;--soft:#f4fbf9;--line:#cfe9e3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#e9fbf6,#f6fcfb);font-family:"Nunito","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.zh{display:block;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-weight:700;color:#c2453a}
+
+/* one screen = header / page / footer, always the full iPad screen */
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;box-shadow:0 3px 0 #d7ece7}
+header .t{font-size:22px;font-weight:900;white-space:nowrap}
+header .t .zh{display:inline;font-size:16px;margin-left:6px}
+#dots{display:flex;gap:8px;margin-left:auto}
+#dots span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;background:var(--mint,#dff5f1);color:#3e6a6f}
+#dots span.done{background:#bfe9e2}
+#dots span.on{background:var(--teal);color:#fff;transform:scale(1.12)}
+#who{font-size:18px;font-weight:900;white-space:nowrap}
+footer{display:flex;gap:14px;padding:10px 18px;background:#fff;box-shadow:0 -3px 0 #d7ece7}
+.nav{flex:1;height:64px;border-radius:20px;font-size:26px;font-weight:900;color:#fff;background:var(--teal);box-shadow:0 5px 0 #0a6a63}
+.nav.back{flex:0 0 140px;background:#9cc9c2;box-shadow:0 5px 0 #6fa79e}
+.nav.go{background:var(--green);box-shadow:0 5px 0 #1d8a50}
+.nav:disabled{opacity:.4}
+.nav:active{transform:translateY(3px)}
+
+.page{display:none;overflow:hidden;padding:16px 22px;min-height:0}
+.page.on{display:flex;flex-direction:column;justify-content:center;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:28px;box-shadow:0 6px 0 #cfe6e1;padding:clamp(16px,3vh,30px)}
+
+/* name page */
+.namebox{max-width:640px;width:100%;margin:auto;text-align:center}
+.namebox h2{font-size:clamp(30px,4.5vw,46px);margin:0 0 14px}
+input{font:clamp(22px,3vw,30px) "Nunito",sans-serif;font-weight:800;padding:14px 18px;border-radius:18px;border:4px solid var(--line);width:100%;-webkit-user-select:text;user-select:text;text-align:center}
+input:focus{outline:none;border-color:var(--teal)}
+
+/* question pages */
+.qnum{font-size:clamp(18px,2.2vw,24px);font-weight:900;color:var(--plum)}
+.qs{font-size:clamp(34px,5.2vw,64px);font-weight:900;line-height:1.1;margin:6px 0}
+.qz{font-size:clamp(20px,2.6vw,30px)}
+.qe{font-size:clamp(60px,10vh,110px);line-height:1}
+.qtop{display:flex;align-items:center;gap:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);margin-top:clamp(14px,3vh,30px)}
+.two button{border-radius:26px;padding:clamp(14px,3vh,30px) 10px;font-size:clamp(34px,5vw,58px);font-weight:900;background:var(--soft);border:5px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.two button small{display:block;font-size:clamp(18px,2.2vw,26px)}
+.ord{display:grid;gap:clamp(10px,1.8vh,16px);margin-top:clamp(12px,2.5vh,24px)}
+.ord button{border-radius:22px;padding:clamp(12px,2.2vh,20px) 16px;font-size:clamp(24px,3.2vw,38px);font-weight:900;background:var(--soft);border:5px solid var(--line);text-align:left;display:flex;align-items:center;gap:14px}
+.ord i{font-style:normal;flex:none;display:grid;place-items:center;width:clamp(40px,5vw,54px);height:clamp(40px,5vw,54px);border-radius:50%;background:#fff;border:3px solid var(--line)}
+.sel{background:var(--sun)!important;border-color:#e9a900!important;box-shadow:0 6px 0 #d09400!important}
+
+/* bonus page: drawing beside type + record (landscape), stacked (portrait) */
+#pB.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1fr);gap:16px;justify-content:stretch}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.bt{font-size:clamp(22px,2.6vw,30px);font-weight:900}
+.bt .zh{display:inline;font-size:.65em;margin-left:6px}
+.step{font-size:clamp(16px,1.8vw,20px);font-weight:900;color:var(--plum);margin-top:4px}
+#job{text-align:left;padding:10px 14px}
+.sent{font-size:clamp(22px,2.6vw,32px);font-weight:900;background:#fff7d6;border-radius:16px;padding:10px 14px;line-height:1.2}
+.sent b{color:var(--coral)}
+.rbtn{height:64px;border-radius:20px;font-size:24px;font-weight:900;color:#fff;background:var(--coral);box-shadow:0 5px 0 #c64a3d;width:100%}
+.rbtn.stop{background:var(--ink);box-shadow:0 5px 0 #000;animation:pulse 1s infinite}
+.rbtn:disabled{opacity:.5}
+@keyframes pulse{50%{opacity:.75}}
+.recnote{font-size:17px;font-weight:800;color:#5b7a80}
+audio{width:100%;height:44px}
+.drawside{display:flex;flex-direction:column;gap:8px;min-height:0}
+#padwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;background:#fff;border:4px solid var(--line);border-radius:18px;touch-action:none}
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center}
+.col{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--line)}
+.col.on{box-shadow:0 0 0 4px var(--ink)}
+.tbtn{height:42px;padding:0 12px;border-radius:14px;background:#fff;border:3px solid var(--line);font-size:17px;font-weight:900}
+.tbtn.on{background:var(--sun);border-color:#e9a900}
+@media (orientation:portrait){
+  #pB.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-content:start}
+  .side .bt{grid-column:1/-1}
+}
+
+/* result page */
+#pR.on{align-items:center}
+.res{max-width:900px;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.res .score{text-align:center}
+.big{font-size:clamp(70px,11vw,120px);font-weight:900;line-height:1}
+.row{font-size:clamp(17px,2vw,22px);font-weight:800;margin-top:6px}
+.res img{width:100%;border-radius:16px;border:4px solid var(--line)}
+.warn{color:var(--coral);font-weight:900;font-size:20px;text-align:center;min-height:26px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .4s}
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(160deg,#0f8f86,#14b3a6);color:#fff;text-align:center;padding:20px}
+#start h1{font-size:clamp(40px,6vw,70px);margin:0}
+#start .zh{color:#fff3b0;font-size:clamp(22px,3vw,32px)}
+#goBtn{margin-top:28px;width:min(420px,80vw);height:110px;border-radius:30px;background:var(--sun);color:#5a3b00;font-size:44px;font-weight:900;box-shadow:0 8px 0 #d09400;animation:pulse 1.4s infinite}
+#start p{font-size:22px;font-weight:800;margin-top:22px;opacity:.9}
+.spk{flex:none;width:58px;height:58px;border-radius:50%;background:var(--sky,#3a9ad9);color:#fff;font-size:28px;box-shadow:0 4px 0 #2a75ad;vertical-align:middle}
+.spk:active{transform:translateY(3px)}
+.lr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbtn{height:64px;border-radius:20px;font-size:24px;font-weight:900;color:#fff;background:#3a9ad9;box-shadow:0 5px 0 #2a75ad}
+.lbtn:active{transform:translateY(3px)}
+.lbtn.talk{background:var(--sun);color:#5a3b00;box-shadow:0 5px 0 #d09400}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="start"><div><div style="font-size:90px">🩺</div><h1>Doctor's Check</h1><span class="zh">澄清毒品迷思</span>
+  <button id="goBtn">▶ Start</button><p>🔊 Turn your sound on. 請打開聲音。</p></div></div>
+<div id="app">
+  <header>
+    <div class="t">🩺 Doctor's Check<span class="zh">澄清毒品迷思</span></div>
+    <div id="who"></div>
+    <div id="dots"></div>
+  </header>
+
+  <main style="display:grid;min-height:0">
+    <section class="page" id="pN">
+      <div class="card namebox"><h2>👋 What's your name?</h2><span class="zh" style="font-size:22px;margin-bottom:14px">請寫你的名字</span><input id="nm" placeholder="My name" autocomplete="off" maxlength="30"></div>
+    </section>
+    <section class="page" id="pQ"><div class="card" id="qcard"></div></section>
+
+    <section class="page" id="pB">
+      <div class="card side">
+        <div class="bt">⭐ My Future Me<span class="zh">未來的我</span></div>
+        <div><div class="step">1. Type your job</div><input id="job" placeholder="doctor, singer…" maxlength="30" autocomplete="off"></div>
+        <div class="sent"><span id="sent">I want to be a <b>___</b>.</span></div>
+        <div><div class="step">3. Listen, then record</div><div class="lr"><button class="lbtn" id="sentSpk">🔊 Listen</button><button class="rbtn" id="recBtn">🎙️ Record</button></div></div>
+        <div class="recnote" id="recNote"></div>
+        <div id="recPlay"></div>
+      </div>
+      <div class="card drawside">
+        <div class="step" style="margin:0">2. Draw your future you</div>
+        <div id="padwrap"><canvas id="cv" width="1000" height="600"></canvas></div>
+        <div class="tools" id="tools"></div>
+      </div>
+    </section>
+
+    <section class="page" id="pR"></section>
+  </main>
+
+  <footer>
+    <button class="nav back" id="back">◀ Back</button>
+    <button class="nav" id="next">Next ▶</button>
+  </footer>
+</div>
+<script>
+{
+const S2P = () => window.Scan2Play;           // Scan2Play adds this when the game runs inside it
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- sound: speech + effects (iPad needs one tap first: the Start button) ---------- */
+let unlocked = false, voice = null, actx = null, keepU = null, recordingNow = () => false;
+function pickVoice(){
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+    voice = vs.find(v => /Samantha|Google US English|Aaron|Nicky/i.test(v.name)) || vs[0] || null;
+  } catch(e){}
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch(e){}
+const inS2P = () => { try { return window.parent !== window && !!(window.Scan2Play && window.Scan2Play.speak); } catch(e){ return false; } };
+function say(t, rate){
+  if (!unlocked || !t || recordingNow()) return;
+  if (inS2P()) { try { window.Scan2Play.speak({ text: t, rate: rate || .85 }); } catch(e){} return; }   // on iPads the game's box can't talk, so Scan2Play speaks for it
+  try {
+    const s = window.speechSynthesis; if (!s) return;
+    const go = () => { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || .85; if (voice) u.voice = voice; keepU = u; s.speak(u); };
+    if (s.speaking || s.pending) { s.cancel(); setTimeout(go, 150); } else go();   // iPad drops speech if cancel and speak happen together
+  } catch(e){}
+}
+function tone(notes){
+  if (!actx || recordingNow()) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    let t = actx.currentTime;
+    notes.forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.05); t += d * 0.8;
+    });
+  } catch(e){}
+}
+const sfx = {
+  tap:  () => tone([[660,.12]]),
+  pick: () => tone([[523,.12],[784,.18]]),
+  next: () => tone([[440,.1],[587,.14]]),
+  done: () => tone([[523,.15],[659,.15],[784,.15],[1047,.35]])
+};
+function unlock(){
+  unlocked = true;
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) { actx = new C(); actx.resume(); } } catch(e){}
+  if (inS2P()) { say("Doctor's check! Let's go!"); return; }
+  try { const u = new SpeechSynthesisUtterance("Doctor's check! Let's go!"); u.lang='en-US'; u.rate=.9; if (voice) u.voice = voice; keepU = u; speechSynthesis.speak(u); } catch(e){}   // must be spoken inside the tap
+}
+
+const QS = [
+  {e:'☝️', s:'Trying once is OK.', z:'試一次沒關係。', t:0},
+  {e:'🍬', s:'Drugs can look like candy or coffee.', z:'毒品可能看起來像糖果或咖啡。', t:1},
+  {e:'🧠', s:'Drugs hurt my brain.', z:'毒品會傷害大腦。', t:1},
+  {e:'🛑', s:'I can stop any time.', z:'我隨時可以停。', t:0}
+];
+const STEPS = [
+  {w:'TELL', ic:'🧑‍🏫', s:'I tell an adult.'},
+  {w:'NO',   ic:'✋',   s:'No! I want to be healthy.'},
+  {w:'GO',   ic:'🚶',   s:'I walk away.'}
+];
+
+const ans = {}; let order = []; let name = ''; let fromS2P = false; let sent = false;
+let pages = [], at = 0;   // pages: 'N' (name, only outside Scan2Play), 0–4 (questions), 'B' (bonus), 'R' (result)
+
+/* ---------- moving between screens ---------- */
+function readPage(p){
+  if (p === 'N') say("What's your name?");
+  else if (typeof p === 'number' && p < 4) say(QS[p].s + ' True or false?');
+  else if (p === 4) say('Someone says, try it! What do you do? Tap in order.');
+  else if (p === 'B') say('My future me! Type your job. Draw your future you. Then record: I want to be a...');
+}
+function show(){
+  const p = pages[at];
+  ['pN','pQ','pB','pR'].forEach(id => $(id).classList.remove('on'));
+  if (p === 'N') $('pN').classList.add('on');
+  else if (p === 'B') { $('pB').classList.add('on'); fitPad(); }
+  else if (p === 'R') $('pR').classList.add('on');
+  else { drawQ(p); $('pQ').classList.add('on'); }
+  const steps = pages.filter(x => x !== 'N' && x !== 'R');
+  $('dots').innerHTML = steps.map(x => `<span class="${x===p?'on':(done(x)?'done':'')}">${x==='B'?'⭐':x+1}</span>`).join('');
+  $('back').style.visibility = at > 0 && p !== 'R' ? 'visible' : 'hidden';
+  $('next').style.visibility = p === 'R' ? 'hidden' : 'visible';
+  $('next').textContent = p === 'B' ? '✅ Finish' : 'Next ▶';
+  $('next').classList.toggle('go', p === 'B');
+  $('next').disabled = !ready(p);
+  $('back').parentElement.style.display = p === 'R' ? 'none' : 'flex';
+}
+const done = x => x === 4 ? order.length === 3 : typeof x === 'number' ? ans[x] != null : false;
+function ready(p){
+  if (p === 'N') return name.trim().length > 0;
+  if (typeof p === 'number') return done(p);
+  if (p === 'B') return !recording;
+  return true;
+}
+$('back').onclick = () => { if (at > 0 && !recording) { sfx.tap(); at--; show(); readPage(pages[at]); } };
+$('next').onclick = () => {
+  const p = pages[at];
+  if (!ready(p)) return;
+  if (p === 'B') return submit();
+  sfx.next(); at++; show(); readPage(pages[at]);
+};
+$('nm').oninput = e => { name = e.target.value; $('next').disabled = !ready('N'); };
+$('nm').onkeydown = e => { if (e.key === 'Enter' && ready('N')) $('next').click(); };
+
+/* ---------- one question per screen ---------- */
+function drawQ(i){
+  const c = $('qcard');
+  if (i < 4) {
+    const q = QS[i];
+    c.innerHTML = `<div class="qtop"><div class="qe">${q.e}</div><div><div class="qnum">${i+1} / 5 · True or false?</div>
+      <div class="qs" id="qs">${q.s} <button class="spk" id="spk" aria-label="listen">🔊</button></div><span class="zh qz">${q.z}</span></div></div>
+      <div class="two"><button data-a="1" class="${ans[i]===1?'sel':''}">⭕<small>True 真的</small></button><button data-a="0" class="${ans[i]===0?'sel':''}">❌<small>False 假的</small></button></div>`;
+    $('qs').onclick = () => say(q.s);
+    $('spk').onclick = e => { e.stopPropagation(); sfx.tap(); say(q.s); };
+    c.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      ans[i] = +b.dataset.a; sfx.pick(); say(b.dataset.a === '1' ? 'True' : 'False');
+      drawQ(i); $('next').disabled = false;
+      setTimeout(() => { if (pages[at] === i) { at++; show(); readPage(pages[at]); } }, 900);   // move on by itself
+    });
+  } else {
+    c.innerHTML = `<div class="qnum">5 / 5 · Tap in order: 1, 2, 3</div>
+      <div class="qs" id="qs" style="font-size:clamp(28px,4vw,48px)">Someone says "Try it!" What do you do? <button class="spk" id="spk" aria-label="listen">🔊</button></div><span class="zh qz">有人說「試試看！」請按順序點。</span>
+      <div class="ord">${STEPS.map(n=>{const k=order.indexOf(n.w);return `<button data-o="${n.w}" class="${k>-1?'sel':''}"><i>${k>-1?k+1:''}</i>${n.ic} ${n.s}</button>`}).join('')}</div>`;
+    $('qs').onclick = () => say('Someone says, try it! What do you do?');
+    $('spk').onclick = e => { e.stopPropagation(); sfx.tap(); say('Someone says, try it! What do you do? Tap in order.'); };
+    c.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      const w = b.dataset.o; order = order.includes(w) ? order.filter(x => x !== w) : [...order, w];
+      sfx.pick(); say(STEPS.find(s=>s.w===w).s); drawQ(4); $('next').disabled = !ready(4);
+    });
+  }
+}
+
+/* ---------- bonus 1: typed job ---------- */
+const article = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+function sentence(){ const j = $('job').value.trim(); return j ? `I want to be ${article(j)} ${j}.` : ''; }
+$('job').oninput = () => {
+  const j = $('job').value.trim();
+  $('sent').innerHTML = j ? `I want to be ${article(j)} <b>${esc(j)}</b>.` : 'I want to be a <b>___</b>.';
+};
+$('job').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+function sayModel(){
+  const t = sentence();
+  if (!t) { say('First, type your job. Then listen.'); $('job').focus(); return; }
+  say(t, .7);
+  const b = $('sentSpk'); b.classList.add('talk'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('talk'), 2600);
+}
+$('sentSpk').onclick = () => { sfx.tap(); sayModel(); };
+$('job').addEventListener('change', () => { if (sentence()) sayModel(); });
+
+/* ---------- bonus 2: drawing (canvas keeps 5:3 and fills the space) ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const COLORS = ['#17323a','#ff6b5b','#ffc23d','#2fb36d','#3a9ad9','#7c5cd6','#8b5a2b','#ff8fc8'];
+let color = COLORS[0], size = 10, erasing = false, drawing = false, drawn = false, last = null;
+const history = [];
+function clearPad(){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); }
+clearPad();
+function fitPad(){
+  const w = $('padwrap'), W = w.clientWidth, H = w.clientHeight;
+  if (!W || !H) return;
+  const k = Math.min(W / 5, H / 3);
+  cv.style.width = Math.floor(k * 5) + 'px'; cv.style.height = Math.floor(k * 3) + 'px';
+}
+const padObs = new ResizeObserver(fitPad); padObs.observe($('padwrap'));
+function tools(){
+  $('tools').innerHTML = COLORS.map(c=>`<button class="col ${!erasing&&c===color?'on':''}" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('')
+   + `<button class="tbtn ${size===5?'on':''}" data-s="5">thin</button><button class="tbtn ${size===10?'on':''}" data-s="10">medium</button><button class="tbtn ${size===22?'on':''}" data-s="22">thick</button>`
+   + `<button class="tbtn ${erasing?'on':''}" id="er">🧽</button><button class="tbtn" id="un">↩️</button><button class="tbtn" id="cl">🗑️</button>`;
+  $('tools').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;erasing=false;tools()});
+  $('tools').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{size=+b.dataset.s;tools()});
+  $('er').onclick=()=>{erasing=!erasing;tools()};
+  $('un').onclick=()=>{const img=history.pop();if(img){ctx.putImageData(img,0,0);drawn=history.length>0}};
+  $('cl').onclick=()=>{history.push(ctx.getImageData(0,0,cv.width,cv.height));clearPad();drawn=false};
+}
+tools();
+function pt(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  history.push(ctx.getImageData(0,0,cv.width,cv.height)); if (history.length > 20) history.shift();
+  drawing = true; last = pt(e); stroke(last, last);
+});
+cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); stroke(last, p); last = p; });
+['pointerup','pointercancel'].forEach(t => cv.addEventListener(t, () => drawing = false));
+function stroke(a, b){
+  ctx.strokeStyle = erasing ? '#fff' : color; ctx.lineWidth = erasing ? size*2.5 : size; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + .01, b.y); ctx.stroke();
+  if (!erasing) drawn = true;
+}
+
+/* ---------- bonus 3: recording (works inside Scan2Play) ---------- */
+let recording = false, rec = null;
+recordingNow = () => recording;
+$('recBtn').onclick = async () => {
+  const S = S2P(), b = $('recBtn');
+  if (!S || !S.startRecording) { $('recNote').textContent = 'Recording works when you open the game in Scan2Play.'; return; }
+  try {
+    if (!recording) {
+      try { await S.startRecording(); }
+      catch (err) {
+        if (err && err.name === 'InvalidStateError') { try { await S.stopRecording(); } catch(_){} await S.startRecording(); }   // an old recording was still on
+        else throw err;
+      }
+      recording = true; b.textContent = '⏹ Stop'; b.classList.add('stop'); $('next').disabled = true;
+      $('recNote').textContent = '🎙️ Say: ' + (sentence() || 'I want to be a ___.');
+    } else {
+      b.disabled = true;
+      rec = await S.stopRecording();
+      recording = false; b.disabled = false; b.textContent = '🎙️ Record again'; b.classList.remove('stop'); $('next').disabled = false;
+      $('recNote').textContent = rec && rec.dataUrl ? '✅ Recorded! Listen:' : 'Try again.';
+      $('recPlay').innerHTML = rec && rec.dataUrl ? `<audio controls src="${rec.dataUrl}"></audio>` : '';
+    }
+  } catch (e) {
+    recording = false; b.disabled = false; b.textContent = '🎙️ Record'; b.classList.remove('stop'); $('next').disabled = false;
+    const why = {
+      NotAllowedError: '🎙️ The microphone is not allowed. Tap "Allow" when asked, then tap Record again. 請允許使用麥克風。',
+      NotFoundError: '🎙️ No microphone was found on this device. 這台裝置沒有麥克風。',
+      NotReadableError: '🎙️ Another app is using the microphone. Close it and try again.',
+      NotSupportedError: "🎙️ This device can't record here. Try Safari or Chrome."
+    };
+    $('recNote').textContent = (why[e && e.name] || '🎙️ The microphone did not start. Ask your teacher.') + (e && e.name ? ` (${e.name})` : '');
+  }
+};
+
+/* ---------- send to Scan2Play ---------- */
+function submit(){
+  if (sent || recording) return; sent = true;
+  let score = 0;
+  const S = S2P();
+  const send = a => { try { S?.answer(a); } catch(e){} };
+  QS.forEach((q,i) => { const ok = ans[i] === q.t; if (ok) score++;
+    send({question: `${i+1}. ${q.s}`, answer: ans[i] ? 'True' : 'False', correct: ok, points: ok ? 1 : 0}); });
+  const ordOk = order.join() === 'NO,GO,TELL'; if (ordOk) score++;
+  send({question: '5. Someone says "Try it!" (NO → GO → TELL order)', answer: order.join(' → '), correct: ordOk, points: ordOk ? 1 : 0});
+
+  const sen = sentence();
+  const pic = drawn ? cv.toDataURL('image/jpeg', 0.7) : null;
+  if (sen) send({question: 'Bonus: I want to be a ___.', answer: sen, correct: true, points: 0});
+  if (pic) send({question: 'Bonus: My Future Me (drawing)', answer: pic, correct: true, points: 0});
+  if (rec && rec.dataUrl) send({question: 'Bonus: "I want to be a ___." (recording)', answer: rec.dataUrl, correct: true, points: 0});
+  try { S?.finish({score, maxScore: 5}); } catch(e){}
+
+  $('pR').innerHTML = `<div class="card res">
+    <div class="score"><div style="font-size:26px;font-weight:900">${esc(name || 'Little Doctor')}</div>
+      <div class="big">${score}/5</div><div style="font-size:44px">${score===5?'⭐⭐⭐':score>=3?'⭐⭐':'⭐'}</div>
+      <p style="font-size:22px;font-weight:900;margin:10px 0 0">${S ? '✅ Sent to your teacher!' : 'Show your teacher! 🙋'}</p></div>
+    <div>${QS.map((q,i)=>`<div class="row">${ans[i]===q.t?'✅':'❌'} ${q.s} → ${q.t?'TRUE':'FALSE'}</div>`).join('')}
+      <div class="row">${ordOk?'✅':'❌'} ✋ NO → 🚶 GO → 🧑‍🏫 TELL</div>
+      ${sen?`<div style="font-size:24px;font-weight:900;margin-top:12px">${esc(sen)} I say NO to drugs.</div>`:''}
+      ${pic?`<img src="${pic}" alt="My Future Me drawing" style="max-height:30vh;object-fit:contain;margin-top:8px">`:''}</div></div>`;
+  at = pages.indexOf('R'); show();
+  sfx.done();
+  say(score + ' out of 5. ' + (sen ? sen + ' I say no to drugs.' : ''));
+}
+
+/* ---------- start ---------- */
+async function start(){
+  try { const s = await S2P()?.getStudent?.(); if (s && s.name) { name = s.name; fromS2P = true; } } catch(e){}
+  if (fromS2P) $('who').textContent = '👋 ' + name;
+  pages = [...(fromS2P ? [] : ['N']), 0, 1, 2, 3, 4, 'B', 'R'];
+  show();
+}
+$('goBtn').onclick = () => {
+  unlock(); sfx.done();
+  $('start').style.display = 'none';
+  setTimeout(() => readPage(pages[at]), 1700);
+};
+start();
+}
+</script>
+</body>
+</html>
